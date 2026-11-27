@@ -14,15 +14,35 @@ public abstract class BaseJsonRepository<T> : BaseRepository<T>
     protected readonly string FilePath;
     private readonly JsonSerializerOptions _options = new() { WriteIndented = true };
 
-    protected BaseJsonRepository(string filePath)
-    {
-        FilePath = filePath;
+    // protected BaseJsonRepository(string filePath)
+    // {
+    //     FilePath = filePath;
 
-        var dir = Path.GetDirectoryName(filePath);
+    //     var dir = Path.GetDirectoryName(filePath);
+    //     if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+    //         Directory.CreateDirectory(dir);
+    //     if (!File.Exists(filePath))
+    //         File.WriteAllText(filePath, "[]");
+    // }
+
+        // ИЗМЕНЕНО: параметр переименован с filePath на fileName для ясности
+    protected BaseJsonRepository(string fileName)
+    {
+        // ИЗМЕНЕНО: теперь мы вычисляем полный путь до корня решения
+        // AppContext.BaseDirectory указывает на bin/Debug/net10.0/
+        // Четыре ".." поднимают нас до папки DataBase (корень решения)
+        var baseDir = AppContext.BaseDirectory;
+        var solutionRoot = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..")); 
+        
+        // ИЗМЕНЕНО: собираем путь до task3/Shop.Dal/Data/имя_файла
+        FilePath = Path.Combine(solutionRoot, "task3", "Shop.Dal", "Data", fileName);
+
+        // ИЗМЕНЕНО: работаем с вычисленным полным путем (FilePath), а не с параметром
+        var dir = Path.GetDirectoryName(FilePath);
         if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
             Directory.CreateDirectory(dir);
-        if (!File.Exists(filePath))
-            File.WriteAllText(filePath, "[]");
+        if (!File.Exists(FilePath))
+            File.WriteAllText(FilePath, "[]");
     }
 
     protected override IEnumerable<T> GetAll() => Load();

@@ -10,6 +10,15 @@ var builder = WebApplication.CreateBuilder(args);
 // 1. Регистрация контроллеров
 builder.Services.AddControllers();
 
+// Настройка CORS для React-приложения
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp",
+        policy => policy.WithOrigins("http://localhost:3000")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod());
+});
+
 // 2. Настройка OpenAPI 3.1 (Вариант для .NET 9+ через встроенный Microsoft.AspNetCore.OpenApi)
 builder.Services.AddOpenApi(options =>
 {
@@ -39,6 +48,7 @@ builder.Services.AddScoped<IClientService, ClientService>();
 
 var app = builder.Build();
 
+
 if (app.Environment.IsDevelopment())
 {
     // Генерация JSON-схемы OpenAPI 3.1 по адресу /openapi/v1.json
@@ -50,6 +60,8 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/openapi/v1.json", "Shop API v1 (OpenAPI 3.1)");
     });
 }
+
+app.UseCors("AllowReactApp"); //
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
